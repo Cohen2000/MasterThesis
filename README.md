@@ -15,18 +15,17 @@ ExtraTrees estimate the persistence of the whole graph.
 | time truncation (`H`) | a search API for recent posts | lost history |
 | event sampling (`B`) | a 1% stream | both |
 
-## Check the thesis in two commands
+## Tables and figures in two commands
 
 No raw data, no model, about ten seconds.
 
 ```bash
 pip install -r requirements.txt
-python scripts/thesis.py     # all tables + every number in the text -> thesis/numbers.md
+python scripts/thesis.py     # all tables  -> thesis/tables/
 python scripts/figures.py    # all figures -> thesis/figures/
 ```
 
-`thesis/` holds the result, named as in the thesis: `tables/table_5_1.csv` is Table 5.1,
-`figures/fig_5_1.png` is Figure 5.1.
+Files are named as in the thesis: `table_5_1.csv` is Table 5.1, `fig_5_1.png` is Figure 5.1.
 
 ## What is where
 
@@ -39,7 +38,7 @@ python scripts/figures.py    # all figures -> thesis/figures/
 | `data/windows.csv` | true persistence for 2 to 20 windows (Section 5.5) |
 | `config/prompts/` | the prompt texts (Appendix A) |
 | `src/study/` | the method: graphs, samplers, sample table and prompt, estimators |
-| `scripts/` | tables, numbers and figures of the thesis |
+| `scripts/` | tables and figures of the thesis |
 | `pipeline/` | how `data/` was made (below) |
 
 Methods in `data/predictions.csv`: `observed` (observed persistence), `mle`, `extratrees`, `gpt_6_sol`,
