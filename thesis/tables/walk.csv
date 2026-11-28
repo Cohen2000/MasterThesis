@@ -1,9 +1,0 @@
-Method,Error (pp),Signed error (pp),Matches textbook correction
-Observed persistence,30.1,+28.4,–
-Statistical model,6.9,+4.3,–
-GPT-6 Sol,8.4,+4.1,97 of 108
-GPT-6 Sol with Python,8.1,+3.8,100 of 108
-GPT-6 Sol without walk log,10.7,+7.9,26 of 108
-DeepSeek V4.1,9.0,+4.1,73 of 108
-Qwen3.6,18.1,+14.2,22 of 108
-*Learned reference*,*5.0*,*+2.3*,–

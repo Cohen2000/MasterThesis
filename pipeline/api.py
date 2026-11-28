@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """GPT-6 Sol and DeepSeek V4.1 Flash answers for the 288 samples, three per sample (paid APIs).
 
-  python scripts/api.py deepseek --out DIR             one request per answer, eight at a time
-  python scripts/api.py openai --out DIR [--tools]     GPT through the Batch API, 96 requests per batch;
+  python pipeline/api.py deepseek --out DIR             one request per answer, eight at a time
+  python pipeline/api.py openai --out DIR [--tools]     GPT through the Batch API, 96 requests per batch;
                                                        with --tools GPT may run Python code (ablation)
 
 Every model gets the same prompt, with reasoning set to high and a JSON answer. Without --execute

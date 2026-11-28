@@ -3,13 +3,13 @@
 
 An answer counts only if its final text is exactly one JSON object with rho_2 ... rho_5 (src/study/answers.py);
 an answer that hit the length limit or failed is invalid, and nothing is repaired. Reads the folders that
-scripts/api.py, scripts/qwen.py and scripts/ablation_walk_log.py write:
+pipeline/api.py, pipeline/qwen.py and pipeline/ablation_walk_log.py write:
 
   results/api/deepseek, results/api/openai, results/api/openai_tools   (api.py --out ...)
   results/qwen                                                       (qwen.py --out results/qwen)
   results/ablation_walk_log
 
-  python scripts/score.py      writes results/llm_predictions.csv and compares it with data/predictions.csv
+  python pipeline/score.py      writes results/llm_predictions.csv and compares it with data/predictions.csv
 
 The raw answers themselves are not in the repository; only their scores are (data/predictions.csv).
 """

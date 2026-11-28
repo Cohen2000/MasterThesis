@@ -1,100 +1,73 @@
-# Persistence under sampling: code and data of the Master's thesis
+# Do they come back?
 
-Code and frozen results of the Master's thesis *Evaluating Large Language Models for Edge Persistence
-Estimation in Temporal Graphs under Partial Observation* (Albert Borchardt, University of Tübingen, 2026).
+Code and data of the Master's thesis *Evaluating Large Language Models for Edge Persistence Estimation in
+Temporal Graphs under Partial Observation* (Albert Borchardt, University of Tübingen, 2026).
 
-**Question.** How many pairs of users that interacted once interact again later? The thesis calls this
-*persistence*: the share of interacting pairs that are active in at least two of five equal time windows.
-Outsiders rarely see a whole platform, only a sample. The study draws samples from 12 fully recorded
-networks with four samplers of equal budget and asks three LLMs, a statistical model and a learned
-reference to estimate the persistence of the whole network.
+**Persistence** is the share of pairs in a temporal graph that are active in at least two of five equal
+time windows. Researchers rarely see a whole graph, only a sample, and the sampler distorts what they see.
+We draw samples from 12 fully recorded graphs with four samplers and let three LLMs, an MLE and
+ExtraTrees estimate the persistence of the whole graph.
 
-| Sampler | Like | Problem it causes |
+| Sampler | Like | Problem |
 |---|---|---|
-| node sampling (`R`) | a user panel | none (control) |
-| random walk (`S`) | a crawler | sampling bias: busy pairs are seen more often |
-| time truncation (`H`) | a search API for recent posts | lost history: windows 1 and 2 are hidden |
-| event sampling (`B`) | a 1 % stream | both |
+| node sampling (`R`) | a user panel | none |
+| random walk (`S`) | a crawler | sampling bias |
+| time truncation (`H`) | a search API for recent posts | lost history |
+| event sampling (`B`) | a 1% stream | both |
 
-## Tables and figures of the thesis (no raw data, no model)
+## Check the thesis in two commands
+
+No raw data, no model, about ten seconds.
 
 ```bash
 pip install -r requirements.txt
-python scripts/analysis.py     # the tables of the thesis and the results of the text, from data/ -> thesis/tables/
-python scripts/figures.py      # the figures of the thesis -> thesis/figures/
+python scripts/thesis.py     # all tables + checks every number in the text -> thesis/numbers.md
+python scripts/figures.py    # all figures -> thesis/figures/
+python -m pytest             # optional: samples, prompts and estimates fit together
 ```
 
-| In the thesis | File |
+`thesis/` holds the result, named as in the thesis: `tables/table_5_1.csv` is Table 5.1,
+`figures/fig_5_1.png` is Figure 5.1.
+
+## What is where
+
+| Path | What |
 |---|---|
-| Table 3.1 (networks) | `thesis/tables/networks.csv` |
-| Figure 3.2 (the hospital sample under event sampling), Appendix A (full prompt) | `data/samples/sp_hospital__B-...__s1.json` |
-| Table 5.1 (all methods) | `thesis/tables/results.csv` |
-| Table 5.2 (random walk) | `thesis/tables/walk.csv` |
-| Table 5.3 (lost history) | `thesis/tables/history.csv` |
-| Tables 5.4 to 5.6 (robustness) | `thesis/tables/windows.csv`, `thresholds.csv`, `copies.csv` |
-| Appendix B (per network) | `thesis/tables/per_network.csv` |
-| Figures 1.1 and 5.1 to 5.5 | `thesis/figures/*.png` |
+| `data/samples/` | the 288 samples (12 graphs and their time-shuffled copies × 4 samplers × 3 draws), each with the exact prompt |
+| `data/predictions.csv` | all 4,536 estimates of the study |
+| `data/truth.json` | the true persistence of every graph and copy |
+| `data/networks.csv`, `*_properties.csv` | facts and the 99 properties per graph (Section 5.4) |
+| `data/windows.csv` | true persistence for 2 to 20 windows (Section 5.5) |
+| `config/prompts/` | the prompt texts (Appendix A) |
+| `src/study/` | the method: graphs, samplers, sample table and prompt, estimators |
+| `scripts/` | tables, numbers and figures of the thesis |
+| `pipeline/` | how `data/` was made (below) |
+| `tests/` | checks of the frozen data |
 
-## What is in the repository
-
-| Path | Contents |
-|---|---|
-| `data/samples/` | the 288 samples (12 networks and their 12 time-shuffled copies, 4 samplers, 3 draws), each with the exact prompt the LLMs received |
-| `data/predictions.csv` | every estimate of the study (4,536 rows): method, sample, the four estimates `rho_2 ... rho_5`, valid or not |
-| `data/truth.json` | the true persistence of every network and copy |
-| `data/networks.csv` | facts per network (size, window length, one-off pairs, what the samplers hide) |
-| `data/network_properties.csv`, `data/sample_properties.csv` | the 99 properties of Section 5.5 |
-| `data/window_sensitivity.csv` | the true persistence for 2 to 20 windows (Section 5.6) |
-| `data/checksums.json` | fingerprints of the 288 sample files |
-| `src/study/` | the method: networks (`data.py`, `synthetic.py`), samplers (`sampling.py`, `walk.py`, `walk.cpp`), sample text and prompt (`sample.py`), estimators (`estimators.py`, `extratrees.py`), answer check (`answers.py`) |
-| `config/` | the prompts (`prompts/`) and the raw networks with source and fingerprint (`networks.yaml`) |
-| `scripts/` | the steps below |
-
-The method names in `data/predictions.csv`:
-
-| Name | In the thesis |
-|---|---|
-| `observed` | observed persistence (Section 4.1) |
-| `statistical_model` | statistical model, beta-binomial (Section 4.2) |
-| `learned_reference` | learned reference, ExtraTrees (Section 4.4) |
-| `gpt_6_sol`, `deepseek_v4_1_flash`, `qwen3_6` | the three LLMs (Section 4.3) |
-| `gpt_6_sol_python` | GPT-6 Sol with a Python interpreter |
-| `gpt_6_sol_no_walk_log` | GPT-6 Sol under the random walk without the walk's log |
-
-The textbook correction of the random walk (Section 4.1) is not a row of its own; `scripts/analysis.py`
-computes it from each walk sample (`study.estimators.ratio`).
+Methods in `data/predictions.csv`: `observed` (observed persistence), `mle`, `extratrees`, `gpt_6_sol`,
+`deepseek_v4_1_flash`, `qwen3_6`, and the two ablations `gpt_6_sol_python` and `gpt_6_sol_no_walk_log`.
+In file and column names, *network* means graph.
 
 ## How data/ was made
 
-The LLM answers cannot be repeated exactly, so all estimates are frozen in `data/predictions.csv`.
-These steps made `data/`. All except the LLM steps run on a laptop.
+LLM answers cannot be repeated exactly, so every estimate is frozen in `data/`. These scripts made it.
+Each writes to `results/` and compares its output with `data/`.
 
 ```bash
-python scripts/samples.py                 # the 288 samples from the raw networks (needs data/raw)
-python scripts/estimates.py [--learned]   # observed persistence, statistical model [, learned reference]
-python scripts/api.py deepseek|openai ... # GPT-6 Sol and DeepSeek V4.1 Flash (paid APIs; dry run without --execute)
-python scripts/qwen.py ...                # Qwen3.6-35B-A3B on one GPU (vLLM 0.29.0)
-python scripts/ablation_walk_log.py       # GPT-6 Sol without the walk's log
-python scripts/score.py                   # raw answers -> rows of data/predictions.csv
-python scripts/networks.py                # data/networks.csv
-python scripts/properties.py              # data/network_properties.csv, data/sample_properties.csv
-python scripts/window_sensitivity.py      # data/window_sensitivity.csv
+python pipeline/samples.py              # the 288 samples from the raw graphs (needs data/raw)
+python pipeline/estimates.py            # observed persistence and MLE (--extratrees: also ExtraTrees, about 1 hour)
+python pipeline/api.py ...              # GPT-6 Sol and DeepSeek V4.1 Flash (paid APIs)
+python pipeline/qwen.py ...             # Qwen3.6-35B-A3B on one GPU (qwen.sbatch for the cluster)
+python pipeline/ablation_walk_log.py    # GPT-6 Sol without the walk log
+python pipeline/score.py                # raw answers -> rows of data/predictions.csv
+python pipeline/networks.py             # data/networks.csv
+python pipeline/properties.py           # the property files
+python pipeline/windows.py              # data/windows.csv
 ```
 
-Each script writes to `results/` and compares its output with the frozen file in `data/`. A new run gives
-the same samples byte for byte and the same observed persistence exactly. The statistical model and the
-learned reference agree up to small numerical differences between machines, because both are fitted
-numerically.
-
-**Models.** GPT-6 Sol (`gpt-6-sol`, OpenAI API, reasoning effort high) and DeepSeek V4.1 Flash
-(`deepseek-flash`, DeepSeek API, high effort). All main answers were collected by 29 September 2026,
-before DeepSeek moved `deepseek-flash` to a new version on 17 October 2026. The run without the walk's
-log took place on 21 October 2026. Qwen3.6-35B-A3B ran locally with thinking on (vLLM 0.29.0).
-
-**Not in the repository:** the raw networks (`data/raw/`; files, sources and fingerprints in
-`config/networks.yaml`; the rights stay with the providers) and the raw LLM answers (only their scores
-are in `data/predictions.csv`).
+The raw graphs are not included. Their sources and fingerprints are in `config/networks.yaml`; the rights
+stay with the providers. Model settings and dates are in Appendix C of the thesis.
 
 ## License
 
-MIT, see `LICENSE`. The data sets keep the licenses of their providers.
+MIT, see `LICENSE`. The datasets keep the licenses of their providers.

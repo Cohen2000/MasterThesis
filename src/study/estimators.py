@@ -1,4 +1,4 @@
-"""The estimators that need no training: observed share, re-weighted share and the statistical model (MLE).
+"""The estimators that need no training: observed share, re-weighted share and the MLE.
 
 All of them read only the parsed sample text `o` and return rho_2..rho_5.
 
@@ -183,7 +183,7 @@ def mle_b(o):
 
 
 def mle(o):
-    """The statistical model for any arm."""
+    """The MLE for any arm."""
     if o['arm'] == 'B': return mle_b(o)
     n = len(o['table'][0][0].replace('?', ''))                           # visible windows
     counts = [0.]*(n+1)

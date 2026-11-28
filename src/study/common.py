@@ -15,14 +15,14 @@ W = 5                # time windows
 BUDGET = 0.10        # every sampler sees, on average, 10% of the active (pair, window) cells
 H_WINDOWS = 3        # time truncation sees the last three of the five windows
 DRAWS = 3            # samples per network and sampler
-TRAIN_DRAWS = 5      # samples per training network and sampler (learned reference)
+TRAIN_DRAWS = 5      # samples per training network and sampler (ExtraTrees)
 REPEATS = 3          # answers of a language model per sample
 
 # The four samplers. Inside the code and in the prompts they keep their short letters.
 ARMS = ('R', 'S', 'H', 'B')
 SAMPLER = {'R': 'node sampling', 'S': 'random walk', 'H': 'time truncation', 'B': 'event sampling'}
 
-# The 16 real training networks of the learned reference (ExtraTrees). Nine of them are also test networks.
+# The 16 real training networks of ExtraTrees. Nine of them are also test networks.
 TRAIN = ('sp_hospital', 'sp_primaryschool', 'sp_highschool2013', 'sp_workplace', 'sp_hypertext2009', 'snap_collegemsg',
          'snap_email_eu', 'snap_mathoverflow', 'snap_bitcoin_otc', 'nr_radoslaw_email', 'nr_digg_reply', 'jodie_wikipedia',
          'jodie_reddit', 'jodie_lastfm', 'jodie_mooc', 'copenhagen_bluetooth')

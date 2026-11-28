@@ -5,11 +5,11 @@ The 72 random-walk samples (12 networks and their copies, three samples each) ar
 same prompt, except that the three log columns (inv_events, traversals, traversals_per_event) and
 their description are removed; only the walk length L is added. Three answers per sample.
 
-  python scripts/ablation_walk_log.py              dry run: how many answers are missing
-  python scripts/ablation_walk_log.py --execute    send the requests (needs OPENAI_API_KEY)
-  python scripts/ablation_walk_log.py --retry      also resend requests that were sent but brought no answer
+  python pipeline/ablation_walk_log.py              dry run: how many answers are missing
+  python pipeline/ablation_walk_log.py --execute    send the requests (needs OPENAI_API_KEY)
+  python pipeline/ablation_walk_log.py --retry      also resend requests that were sent but brought no answer
 
-The answers go to results/ablation_walk_log/responses.jsonl; scripts/score.py turns them into rows
+The answers go to results/ablation_walk_log/responses.jsonl; pipeline/score.py turns them into rows
 of data/predictions.csv (method gpt_6_sol_no_walk_log).
 """
 import argparse

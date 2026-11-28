@@ -4,7 +4,7 @@
 Every sample is answered three times, with thinking. A request is tried once: a finished answer is
 skipped when the job is restarted, a started one is never asked again.
 
-  python scripts/qwen.py --samples data/samples --out results/qwen --model <folder of Qwen3.6-35B-A3B>
+  python pipeline/qwen.py --samples data/samples --out results/qwen --model <folder of Qwen3.6-35B-A3B>
 """
 import argparse, hashlib, json, os, sys, time
 from collections import deque

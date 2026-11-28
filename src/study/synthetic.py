@@ -1,4 +1,4 @@
-"""The 400 synthetic training networks of the learned reference (ExtraTrees), from two generators.
+"""The 400 synthetic training networks of ExtraTrees, from two generators.
 
 DAR switches every pair of a fixed backbone on or off per window; with probability alpha a pair
 copies its previous state (memory). Activity-driven (AD): in each round an active node contacts one
@@ -70,7 +70,7 @@ def _graph(key, rows):
 
 
 def training_specs():
-    """Settings of the 400 synthetic training networks of the learned reference: 200 DAR and 200 AD networks,
+    """Settings of the 400 synthetic training networks of ExtraTrees: 200 DAR and 200 AD networks,
     spread evenly over size, activity and memory. The ranges were fixed before any result."""
     r = rng('pool_definition', POOL+':train')
     sizes = [200, 300, 500, 800, 1200]

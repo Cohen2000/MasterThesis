@@ -5,7 +5,7 @@ Every sample is written with the exact prompt the language models received. The 
 every file against data/checksums.json and the true persistence against data/truth.json, so the
 samples are exactly those of the thesis. Needs the raw networks in data/raw (see config/networks.yaml).
 
-  python scripts/samples.py            writes results/samples/
+  python pipeline/samples.py            writes results/samples/
 """
 import sys
 from pathlib import Path

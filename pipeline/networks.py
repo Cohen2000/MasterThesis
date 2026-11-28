@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Facts about the 12 networks and their time-shuffled copies, computed from the raw data.
 
-  python scripts/networks.py            writes results/networks.csv and compares it with data/networks.csv
+  python pipeline/networks.py            writes results/networks.csv and compares it with data/networks.csv
 
 One row per network: size (Table 3.1 of the thesis), true persistence, window length, share of one-off pairs, and
 what time truncation and event sampling hide of each network (Section 5.1 of the thesis). Needs data/raw.

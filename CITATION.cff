@@ -8,12 +8,12 @@ authors:
 repository-code: "https://github.com/Cohen2000/MasterThesis"
 license: MIT
 abstract: >-
-  Code and frozen results of a Master's thesis. Twelve fully recorded temporal networks are
+  Code and frozen results of a Master's thesis. Twelve fully recorded temporal graphs are
   sampled with four samplers of equal budget (node sampling, random walk, time truncation,
-  event sampling); three large language models, a beta-binomial model and a learned reference
+  event sampling); three large language models, a beta-binomial model (MLE) and ExtraTrees
   estimate the share of pairs that interact in at least two of five time windows.
 keywords:
-  - temporal networks
+  - temporal graphs
   - graph sampling
   - random walks
   - persistence

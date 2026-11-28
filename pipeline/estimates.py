@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Observed persistence, statistical model and learned reference (ExtraTrees) for the 288 samples.
+"""Observed persistence, MLE and ExtraTrees for the 288 samples.
 
-  python scripts/estimates.py              observed persistence and statistical model (about 1 minute)
-  python scripts/estimates.py --learned    also the learned reference (about 1 hour; needs all 16 training
+  python pipeline/estimates.py                observed persistence and MLE (about 1 minute)
+  python pipeline/estimates.py --extratrees   also ExtraTrees (about 1 hour; needs all 16 training
                                            networks of config/networks.yaml in data/raw)
 
 Writes results/estimates.csv and prints the largest difference to data/predictions.csv.
@@ -28,7 +28,7 @@ from study.walk import Walk  # noqa: E402
 
 
 def training_rows(g, kind):
-    """The training rows of one network for the learned reference, per sampler."""
+    """The training rows of one network for ExtraTrees, per sampler."""
     walk = Walk(g)
     size = sizes(g, walk)
     rows = {}
@@ -46,13 +46,13 @@ def synthetic_rows(spec):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--learned', action='store_true', help='also fit the learned reference')
-    learned = ap.parse_args().learned
+    ap.add_argument('--extratrees', action='store_true', help='also fit ExtraTrees')
+    learned = ap.parse_args().extratrees
     samples = [read_json(p) for p in sorted((DATA/'samples').glob('*.json'))]
     out, test, train = [], {}, {}
     for s in samples:
         o = parse(s['block'])
-        for method, p in (('observed', plugin(o)), ('statistical_model', mle(o))):
+        for method, p in (('observed', plugin(o)), ('mle', mle(o))):
             out.append({'sample_id': s['id'], 'method': method, 'prediction': p})
         test.setdefault(s['arm'], []).append((s, row(o, s['graph_id'], None, [0.]*4)))
     if learned:
@@ -66,13 +66,13 @@ def main():
                 rows = [(s, r) for s, r in test[arm] if fold(s['graph_id']) == f]
                 choice = select(train[arm], arm, f, 'v10_et_nested')
                 fitted = predict(train[arm], [r for _, r in rows], arm, f, choice, 'v10_et_final')
-                out += [{'sample_id': s['id'], 'method': 'learned_reference', 'prediction': valid_profile(p)}
+                out += [{'sample_id': s['id'], 'method': 'extratrees', 'prediction': valid_profile(p)}
                         for (s, _), p in zip(rows, fitted)]
-            print(f'learned reference, sampler {arm} done', flush=True)
+            print(f'ExtraTrees, sampler {arm} done', flush=True)
     write_csv(OUT/'estimates.csv', out)
 
     frozen = {(r['sample_id'], r['method']): [float(r[f'rho_{k}']) for k in range(2, 6)]
-              for r in csv.DictReader((DATA/'predictions.csv').open()) if r['method'] in ('observed', 'statistical_model', 'learned_reference')}
+              for r in csv.DictReader((DATA/'predictions.csv').open()) if r['method'] in ('observed', 'mle', 'extratrees')}
     gap = {}
     for r in out:
         gap[r['method']] = max(gap.get(r['method'], 0.), float(np.max(np.abs(np.subtract(r['prediction'], frozen[r['sample_id'], r['method']])))))
