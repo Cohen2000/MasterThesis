@@ -221,7 +221,7 @@ def fig_5_5(pred):
             clean(ax, grid='y')
         axes[r, 0].set_ylabel(('Real graphs' if r == 0 else 'Time-shuffled copies') + '\nmedian error (pp)', fontsize=7.5)
     h, l = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h, l, loc='lower center', ncol=2, bbox_to_anchor=(.5, -.04), fontsize=7)
+    fig.legend(h, l, loc='lower center', ncol=2, bbox_to_anchor=(.5, -.1), fontsize=7)
     fig.subplots_adjust(wspace=.35, hspace=.45)
     save(fig, 'fig_5_5.png')
 
