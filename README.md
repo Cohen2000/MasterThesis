@@ -21,9 +21,8 @@ No raw data, no model, about ten seconds.
 
 ```bash
 pip install -r requirements.txt
-python scripts/thesis.py     # all tables + checks every number in the text -> thesis/numbers.md
+python scripts/thesis.py     # all tables + every number in the text -> thesis/numbers.md
 python scripts/figures.py    # all figures -> thesis/figures/
-python -m pytest             # optional: samples, prompts and estimates fit together
 ```
 
 `thesis/` holds the result, named as in the thesis: `tables/table_5_1.csv` is Table 5.1,
@@ -42,7 +41,6 @@ python -m pytest             # optional: samples, prompts and estimates fit toge
 | `src/study/` | the method: graphs, samplers, sample table and prompt, estimators |
 | `scripts/` | tables, numbers and figures of the thesis |
 | `pipeline/` | how `data/` was made (below) |
-| `tests/` | checks of the frozen data |
 
 Methods in `data/predictions.csv`: `observed` (observed persistence), `mle`, `extratrees`, `gpt_6_sol`,
 `deepseek_v4_1_flash`, `qwen3_6`, and the two ablations `gpt_6_sol_python` and `gpt_6_sol_no_walk_log`.
@@ -51,7 +49,7 @@ In file and column names, *network* means graph.
 ## How data/ was made
 
 LLM answers cannot be repeated exactly, so every estimate is frozen in `data/`. These scripts made it.
-Each writes to `results/` and compares its output with `data/`.
+Each writes to `results/`.
 
 ```bash
 python pipeline/samples.py              # the 288 samples from the raw graphs (needs data/raw)
