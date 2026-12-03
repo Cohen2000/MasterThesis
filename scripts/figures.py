@@ -91,8 +91,22 @@ def fig_3_1():
 
 
 # ---------------------------------------------------------------- Figures 5.1 and 5.7: observed against true persistence
-def observed_vs_true(pred, nets, shuffled, name, label=None):
+KIND_COLOR = {'face-to-face': BLUE, 'Bluetooth': '#1baf7a', 'email': ORANGE, 'online': '#6250d6'}
+MARKERS = ['o', 's', '^', 'D']
+
+
+def graph_style(nets):
+    """Colour by kind of graph, marker by rank of true persistence within the kind; the same for real graphs and copies."""
+    n0, style = nets[nets.shuffled == 0], {}
+    for kind in KIND_COLOR:
+        for mk, (_, r) in zip(MARKERS, n0[n0.kind == kind].sort_values('rho_2', ascending=False).iterrows()):
+            style[r.network] = (KIND_COLOR[kind], mk, r['name'], kind)
+    return style
+
+
+def observed_vs_true(pred, nets, shuffled, name):
     truth = nets[nets.shuffled == shuffled].set_index('network').rho_2
+    style = graph_style(nets)
     o = pred[(pred.shuffled == shuffled) & (pred.method == 'observed')]
     fig, axes = plt.subplots(1, 4, figsize=(16*CM, 6.6*CM), sharey=True)
     for ax, arm in zip(axes, T.SAMPLERS):
@@ -103,21 +117,28 @@ def observed_vs_true(pred, nets, shuffled, name, label=None):
         ax.fill_between([0, 100], [0, 0], [0, 100], color='#e9f1fb', zorder=0)
         ax.plot([0, 100], [0, 100], color=EDGE, lw=1, zorder=1)
         ax.vlines(x, lo, hi, color='#9b9a96', lw=1, zorder=2)
-        ax.scatter(x, m, s=16, color='#6b6a66', edgecolors='white', linewidths=.5, zorder=3)
+        for net in m.index:
+            c, mk, _, _ = style[net]
+            ax.scatter(x[net], m[net], s=17, marker=mk, color=c, edgecolors='white', linewidths=.5, zorder=3)
         d = o[o.sampler == arm].groupby('network').err.mean().mean()
         ax.set_title(T.SAMPLER_NAME[arm]+'\n\n', loc='left')
         ax.text(0, 1.03, f'{SUB[arm]}\non average {"+" if d > 0 else ""}{de(d)} pp', transform=ax.transAxes, fontsize=7,
                 color=MUTED, style='italic', va='bottom')
-        if label and arm == 'walk':
-            ax.annotate(label[1], xy=(x[label[0]], m[label[0]]), xytext=(-18, m[label[0]]-8), fontsize=6.5, color=MUTED,
-                        arrowprops=dict(arrowstyle='-', lw=.7, color='#4a4945'), annotation_clip=False)
         ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.set_aspect('equal'); ax.set_xticks([0, 50, 100]); ax.set_yticks([0, 50, 100])
         for s in ('top', 'right'): ax.spines[s].set_visible(False)
     axes[0].set_ylabel('Observed persistence (%)')
     axes[0].text(4, 92, 'looks too high', fontsize=6.5, color='#c4512a')
     axes[0].text(96, 6, 'looks too low', fontsize=6.5, color=BLUE, ha='right')
     fig.subplots_adjust(wspace=.28)
-    fig.text(.5, axes[0].get_position().y0 - .14, 'True persistence' + (' of the copy' if shuffled else '') + ' (%)', ha='center', fontsize=8)
+    y0 = axes[0].get_position().y0
+    fig.text(.5, y0 - .14, 'True persistence' + (' of the copy' if shuffled else '') + ' (%)', ha='center', fontsize=8)
+    for xpos, kind in zip([.12, .35, .56, .76], KIND_COLOR):  # one small legend per kind of graph
+        ks = [k for k, v in style.items() if v[3] == kind]
+        hs = [plt.Line2D([], [], marker=style[k][1], ls='', color=style[k][0], mec='white', mew=.5, ms=5) for k in ks]
+        lg = fig.legend(hs, [style[k][2] for k in ks], loc='upper left', bbox_to_anchor=(xpos, y0 - .2), fontsize=7,
+                        title=kind[0].upper()+kind[1:], title_fontsize=7, alignment='left', handletextpad=.2, labelspacing=.3,
+                        borderaxespad=0, borderpad=0)
+        lg.get_title().set_color(KIND_COLOR[kind]); lg.get_title().set_fontweight('bold')
     save(fig, name)
 
 
@@ -254,7 +275,7 @@ def main():
     pred, nets, samples = T.load()
     fig_1_1()
     fig_3_1()
-    observed_vs_true(pred, nets, 0, 'fig_5_1.png', label=('snap_email_eu', 'Email EU'))
+    observed_vs_true(pred, nets, 0, 'fig_5_1.png')
     fig_5_2(pred, samples)
     fig_5_3(pred)
     fig_5_4(pred, nets)
