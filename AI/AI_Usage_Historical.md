@@ -1,0 +1,11 @@
+# Earlier Experiments and Supporting Work
+
+Before settling on the final design, I explored other research directions and ran pilot experiments. None of this work is part of the thesis results; the contributions that carried forward are in [AI_Usage_Documentation.md](AI_Usage_Documentation.md). The categories are the same. A session-by-session list is kept in `prompt_evidence/AI_Usage_Historical_Detailed.md` and is available on request.
+
+| Phase | Date and tool | Category | AI contribution |
+|---|---|---|---|
+| Research directions and reading | 2026-04-02–2026-09-10 · ChatGPT Web `gpt-5-3`, `gpt-5-4-thinking`, `gpt-5-5-thinking`, `gpt-5-6-thinking`, `o3`; Claude Web | Advice | Discussed and critiqued the directions under consideration (temporal QA, change diagnosis, graph classification, property estimation), explained papers, and checked references and novelty claims. |
+| Pilot experiments and benchmarks | 2026-05-16–2026-09-16 · Claude Code `2.1.209`–`2.1.272` `claude-fable-5`, `claude-opus-4-8`, `claude-sonnet-5`, `claude-opus-5`; Codex `0.146.0`–`0.154.0` `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-6-astra`; ChatGPT Web; Claude Web | 3.3 / 3.5 / Advice | Code for my pilot benchmarks, early samplers and baselines, model runners, input ablations, and their evaluation; explanations of pilot results. |
+| Earlier versions of the main study | 2026-06-30–2026-10-07 · Codex `0.150.0`, `0.152.1`, `0.155.1` `gpt-5.6-sol`, `gpt-6-astra`; ChatGPT Web `gpt-5-4-thinking`, `gpt-5-6-thinking`, `gpt-6-astra-wm`; Claude Web | Advice / 3.3 / 3.5 | Reviews of my earlier designs (walk variants, recent-event cap, 8+8+8 panel, coverage grids) and code for versions that were later replaced. |
+| Meeting slides and study notes | 2026-06-01–2026-10-22 · ChatGPT Web `gpt-5-4-thinking`, `gpt-5-5-thinking`, `gpt-5-6-thinking`, `gpt-6-astra-wm`, `gpt-6-thinking`; Claude Web; Claude Code `claude-sonnet-5`; Codex `0.149.1` | Meeting material (not thesis text) | Revised my slides and figures for supervisor meetings and kept a running study overview. |
+| Project support | 2026-06-11–2026-10-13 · ChatGPT Web `gpt-5-5-thinking`, `gpt-5-6-thinking`, `gpt-6-astra-wm`, `gpt-6.1-sol-wm`; Claude Web | 3.3 / agent instructions | Cluster and API setup, repository cleanup, and instructions for coding agents. |
